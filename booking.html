@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book SKP Travels van for your trip. Check availability and reserve your dates.">
+    <title>Book Van - SKP Travels</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="loading-overlay" id="pageLoader"
+        style="position:fixed;inset:0;z-index:9999;background:#F0F7FF;display:flex;align-items:center;justify-content:center;transition:opacity 0.4s ease">
+        <div class="loader"
+            style="width:48px;height:48px;border:4px solid rgba(0,102,204,0.2);border-top-color:#0066CC;border-radius:50%;animation:spin 0.8s linear infinite">
+        </div>
+    </div>
+    <style>
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+    </style>
+    <script>setTimeout(function () { var l = document.getElementById('pageLoader'); if (l) { l.style.opacity = '0'; setTimeout(function () { l.style.display = 'none' }, 500) } }, 2000);</script>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-brand">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
+                </svg>
+                SKP Travels
+            </a>
+            <button class="navbar-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+            <div class="navbar-menu">
+                <a href="index.html" class="navbar-link">Home</a>
+                <a href="booking.html" class="navbar-link active">Book Van</a>
+                <a href="assistant.html" class="navbar-link">AI Assistant</a>
+                <a href="dashboard.html" class="navbar-link">Dashboard</a>
+                <a href="contact.html" class="navbar-link">Contact</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <h1>Book Our Van</h1>
+            <p>Select your travel date and fill in details to request a van booking.</p>
+        </div>
+    </header>
+
+    <!-- Booking Section -->
+    <section class="section">
+        <div class="container">
+            <div class="contact-grid">
+                <!-- Calendar -->
+                <div>
+                    <div id="booking-calendar" class="calendar"></div>
+
+                    <!-- WhatsApp Confirmation Info -->
+                    <div class="whatsapp-preview mt-2">
+                        <div class="whatsapp-header">
+                            <div class="whatsapp-avatar">💬</div>
+                            <div>
+                                <strong>SKP Travels</strong>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">WhatsApp Confirmation
+                                    (Manual Send)</div>
+                            </div>
+                        </div>
+                        <div class="whatsapp-message">🚐 Booking Request Received!<br>Owner will review and confirm your
+                            booking.
+                        </div>
+                        <div class="whatsapp-message">✅ Once approved, you'll receive a WhatsApp confirmation message
+                            from the owner.</div>
+                        <div class="whatsapp-time">WhatsApp confirmation is sent manually by owner after approval</div>
+                    </div>
+
+                    <!-- Firebase Cloud Info -->
+                    <div class="card mt-2"
+                        style="background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(244, 67, 54, 0.1)); border: 1px solid rgba(255, 152, 0, 0.3);">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                            <span style="font-size: 1.5rem;">🔥</span>
+                            <strong style="color: var(--text-primary);">Cloud-Powered Bookings</strong>
+                        </div>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">
+                            Your booking is saved securely in the cloud using Firebase Firestore. The admin can view all
+                            bookings in real-time from any device.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Booking Form -->
+                <div>
+                    <div class="card">
+                        <h3 class="heading-3 mb-2">Booking Details</h3>
+                        <form id="booking-form">
+                            <div class="form-group">
+                                <label class="form-label" for="name">Full Name *</label>
+                                <input type="text" id="name" class="form-input" placeholder="Enter your full name"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" class="form-input" placeholder="+91 98437 75939" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="travel-date-input">Travel Date *</label>
+                                <input type="date" id="travel-date-input" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="pickup">Pickup Location *</label>
+                                <input type="text" id="pickup" class="form-input" placeholder="e.g., Chennai Central"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="drop">Drop Location *</label>
+                                <input type="text" id="drop" class="form-input" placeholder="e.g., Tirupati Temple"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="passengers">Number of Passengers</label>
+                                <input type="number" id="passengers" class="form-input" placeholder="e.g., 10" min="1"
+                                    max="22">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="travel-date">Selected Calendar Date</label>
+                                <input type="text" id="travel-date" class="form-input"
+                                    placeholder="Or select from calendar above" readonly>
+                            </div>
+                            <button type="submit" id="submit-booking-btn" class="btn btn-primary" style="width: 100%;">
+                                🚐 Submit Booking Request
+                            </button>
+                        </form>
+
+                        <!-- Sync Status -->
+                        <div class="sync-status">
+                            <span class="sync-icon">🔥</span>
+                            <span class="sync-text">Bookings saved to Firebase Cloud</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© 2026 SKP Travels. All rights reserved. | <a href="contact.html">Contact Us</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase v9 Compat SDK (CDN) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script src="js/main.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/calendar.js"></script>
+    <script>
+        /**
+         * Booking Form Handler
+         * - Tries Firebase Firestore first (cloud database)
+         * - Falls back to localStorage if Firebase is not configured
+         * - Always opens WhatsApp with booking details to admin
+         * - Shows success alert after booking
+         */
+
+        const ADMIN_WHATSAPP = '919843775939'; // Admin WhatsApp number (without +)
+
+        // Check if Firebase is properly configured
+        function isFirebaseReady() {
+            try {
+                return (typeof firebase !== 'undefined' &&
+                    typeof db !== 'undefined' &&
+                    db &&
+                    typeof db.collection === 'function' &&
+                    firebaseConfig &&
+                    firebaseConfig.apiKey !== 'YOUR_API_KEY');
+            } catch (e) {
+                return false;
+            }
+        }
+
+        document.getElementById('booking-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            // Validate required fields
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const travelDateInput = document.getElementById('travel-date-input') ? document.getElementById('travel-date-input').value : '';
+            const pickup = document.getElementById('pickup') ? document.getElementById('pickup').value.trim() : '';
+            const drop = document.getElementById('drop') ? document.getElementById('drop').value.trim() : '';
+            const passengers = document.getElementById('passengers') ? document.getElementById('passengers').value : '';
+            const calendarDate = (typeof Calendar !== 'undefined' && Calendar.getSelectedDate) ? Calendar.getSelectedDate() : null;
+            const travelDateField = document.getElementById('travel-date');
+            const travelDateFromField = travelDateField ? travelDateField.value : '';
+
+            // Use date input field, fallback to calendar selection, then travel-date field
+            const travelDate = travelDateInput || calendarDate || travelDateFromField;
+
+            // Validation
+            if (!name) {
+                SKP.Toast.error('Please enter your full name');
+                document.getElementById('name').focus();
+                return;
+            }
+            if (!phone || phone.length < 10) {
+                SKP.Toast.error('Please enter a valid phone number (min 10 digits)');
+                document.getElementById('phone').focus();
+                return;
+            }
+            if (!travelDate) {
+                SKP.Toast.error('Please select a travel date');
+                return;
+            }
+
+            // Disable submit button
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '⏳ Submitting...';
+            }
+
+            SKP.Loading.show();
+
+            try {
+                // Build booking object
+                const booking = {
+                    customerName: name,
+                    phone: phone,
+                    travelDate: travelDate,
+                    pickupLocation: pickup || 'Not specified',
+                    dropLocation: drop || 'Not specified',
+                    passengers: passengers || 'Not specified',
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                };
+
+                let savedToCloud = false;
+
+                // Try Firebase first
+                if (isFirebaseReady()) {
+                    try {
+                        booking.timestamp = firebase.firestore.FieldValue.serverTimestamp();
+                        await db.collection('bookings').add(booking);
+                        savedToCloud = true;
+                        console.log('✅ Booking saved to Firebase');
+                    } catch (fbError) {
+                        console.warn('Firebase save failed, using localStorage:', fbError);
+                    }
+                }
+
+                // Fallback to localStorage
+                if (!savedToCloud) {
+                    const bookings = JSON.parse(localStorage.getItem('skp_bookings') || '[]');
+                    booking.id = Date.now().toString();
+                    booking.timestamp = new Date().toISOString();
+                    bookings.unshift(booking);
+                    localStorage.setItem('skp_bookings', JSON.stringify(bookings));
+                    console.log('✅ Booking saved to localStorage');
+                }
+
+                SKP.Loading.hide();
+
+                // Success alert
+                alert('✅ Booking submitted successfully!\n\nYour booking for ' + travelDate + (pickup ? ' from ' + pickup : '') + (drop ? ' to ' + drop : '') + ' has been received.\n\nThe owner will review and confirm your booking.');
+
+                SKP.Toast.success('🎉 Booking saved! Opening WhatsApp...');
+
+                // Format date for WhatsApp message
+                let formattedDate = travelDate;
+                try {
+                    formattedDate = new Date(travelDate).toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        month: 'long',
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+                } catch (e) {
+                    formattedDate = travelDate;
+                }
+
+                // Auto-open WhatsApp with booking details to admin
+                const whatsappMessage = `🚐 *New Booking Request - SKP Travels*
+
+👤 Customer: ${name}
+📞 Phone: ${phone}
+📅 Travel Date: ${formattedDate}
+📍 Pickup: ${pickup || 'Not specified'}
+📍 Drop: ${drop || 'Not specified'}
+👥 Passengers: ${passengers || 'Not specified'}
+
+⏰ Submitted: ${new Date().toLocaleString('en-IN')}
+
+Please confirm this booking.`;
+
+                const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(whatsappMessage)}`;
+
+                // Open WhatsApp after small delay
+                setTimeout(() => {
+                    window.open(whatsappUrl, '_blank');
+                }, 800);
+
+                // Reset form
+                this.reset();
+                if (travelDateField) travelDateField.value = '';
+                if (typeof Calendar !== 'undefined' && Calendar.clearSelection) Calendar.clearSelection();
+
+            } catch (error) {
+                console.error('Booking Error:', error);
+                SKP.Loading.hide();
+                SKP.Toast.error('❌ Failed to save booking. Please try again.');
+            } finally {
+                // Re-enable submit button
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '🚐 Submit Booking Request';
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

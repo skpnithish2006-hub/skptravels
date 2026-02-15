@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SKP Travels Owner Dashboard - Manage van bookings and view analytics.">
+    <title>Dashboard - SKP Travels</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="loading-overlay" id="pageLoader"
+        style="position:fixed;inset:0;z-index:9999;background:#F0F7FF;display:flex;align-items:center;justify-content:center;transition:opacity 0.4s ease">
+        <div class="loader"
+            style="width:48px;height:48px;border:4px solid rgba(0,102,204,0.2);border-top-color:#0066CC;border-radius:50%;animation:spin 0.8s linear infinite">
+        </div>
+    </div>
+    <style>
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+    </style>
+    <script>setTimeout(function () { var l = document.getElementById('pageLoader'); if (l) { l.style.opacity = '0'; setTimeout(function () { l.style.display = 'none' }, 500) } }, 2000);</script>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-brand">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
+                </svg>
+                SKP Travels
+            </a>
+            <button class="navbar-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+            <div class="navbar-menu">
+                <a href="index.html" class="navbar-link">Home</a>
+                <a href="booking.html" class="navbar-link">Book Van</a>
+                <a href="assistant.html" class="navbar-link">AI Assistant</a>
+                <a href="dashboard.html" class="navbar-link active">Dashboard</a>
+                <a href="contact.html" class="navbar-link">Contact</a>
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-icon">🔐</div>
+                <h2 class="modal-title">Owner Login</h2>
+                <p class="text-secondary">Enter password to access dashboard</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="admin-password">Password</label>
+                    <input type="password" id="admin-password" class="form-input" placeholder="Enter owner password"
+                        required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+            <p class="text-secondary text-center mt-2" style="font-size: 0.875rem;">Demo password: admin123</p>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Owner Dashboard</h1>
+                <p>Manage van bookings in real-time · Powered by Firebase 🔥</p>
+            </div>
+            <button class="btn btn-secondary" onclick="Dashboard.logout()"
+                style="border-color: white; color: white;">Logout</button>
+        </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <section class="section" id="dashboard-content" style="display: none;">
+        <div class="container">
+            <!-- Stats Cards -->
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon blue">🚐</div>
+                    <div>
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">Total Bookings</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">⏳</div>
+                    <div>
+                        <div class="stat-value" id="stat-pending">0</div>
+                        <div class="stat-label">Pending Requests</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div>
+                        <div class="stat-value" id="stat-confirmed">0</div>
+                        <div class="stat-label">Confirmed Trips</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings Table -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Van Booking Requests</h3>
+                    <div class="sync-status" style="margin: 0; padding: 0.5rem 1rem;">
+                        <span class="sync-icon" style="color: #4CAF50;">●</span>
+                        <span class="sync-text" style="font-size: 0.875rem;">Connecting to Firebase...</span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Travel Date</th>
+                                <th>Pickup</th>
+                                <th>Drop</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-table">
+                            <tr>
+                                <td colspan="7"
+                                    style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                                    ⏳ Loading bookings from Firebase...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Firebase Info -->
+                <div class="card mt-2"
+                    style="background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(244, 67, 54, 0.1)); border: 1px solid rgba(255, 152, 0, 0.3);">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                        <span style="font-size: 1.5rem;">🔥</span>
+                        <strong style="color: var(--text-primary);">Real-Time Cloud Dashboard</strong>
+                    </div>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">
+                        This dashboard uses Firebase Firestore for real-time data synchronization.
+                        Bookings from <strong>any device or browser</strong> appear here automatically —
+                        no page refresh needed!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© 2026 SKP Travels. All rights reserved. | Owner Dashboard</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase v9 Compat SDK (CDN) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script src="js/main.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>
